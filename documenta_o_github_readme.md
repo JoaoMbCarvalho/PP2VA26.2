@@ -1,8 +1,8 @@
-# ✈️ Simulador de Aeroporto Concorrente em Tempo Real
+# Simulador de Aeroporto Concorrente em Tempo Real
 
 Simulador de um aeroporto de pequeno porte desenvolvido em **Java**, focado no estudo e aplicação de **Programação Concorrente** (Paradigmas de Programação). O sistema gerencia pousos, decolagens, filas de espera e acesso exclusivo a pistas em tempo real, exibindo o estado completo das operações em um painel textual animado no terminal.
 
-## 📋 Índice
+## Índice
 
 * [Objetivo](#-objetivo)
 
@@ -20,7 +20,7 @@ Simulador de um aeroporto de pequeno porte desenvolvido em **Java**, focado no e
 
 * [Testando Race Conditions (Exceções](#-testando-race-conditions-exceções))
 
-## 🎯 Objetivo
+## Objetivo
 
 Simular o funcionamento contínuo de um aeroporto onde múltiplas aeronaves (threads independentes) disputam um número limitado de pistas (recursos compartilhados) sob a coordenação de uma torre de controle central.
 
@@ -32,7 +32,7 @@ O ciclo da simulação é **infinito**:
 
 3. Após um tempo em voo, retorna ao aeroporto e pede para pousar novamente.
 
-## 🧩 Arquitetura e Componentes
+## Arquitetura e Componentes
 
 | Classe | Responsabilidade | 
 | ----- | ----- | 
@@ -45,7 +45,7 @@ O ciclo da simulação é **infinito**:
 | **`Configuracao.java`** | Carrega os parâmetros do arquivo `config.properties` (com fallback seguro caso o arquivo não seja encontrado). | 
 | **`ColisaoPistaException.java`** | Exceção (`RuntimeException`) disparada quando uma *race condition* não tratada permite o acesso simultâneo indevido a uma mesma pista. | 
 
-## ⚙️ Mecanismos de Concorrência Utilizados
+## Mecanismos de Concorrência Utilizados
 
 O projeto aplica conceitos clássicos de concorrência em Java:
 
@@ -57,7 +57,7 @@ O projeto aplica conceitos clássicos de concorrência em Java:
 
 * **Exclusão Mútua (`synchronized`)**: protege as regiões críticas na alocação/liberação de pistas (`lockPistas`), nas filas da torre e no registro de eventos (`LogEventos`).
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 SimuladorAeroporto/
@@ -76,7 +76,7 @@ SimuladorAeroporto/
 
 ```
 
-## 🛠️ Configuração (`config.properties`)
+## Configuração (`config.properties`)
 
 Todos os parâmetros iniciais da simulação podem ser ajustados no arquivo `config.properties` na raiz do projeto:
 
@@ -102,7 +102,7 @@ limparTelaAnsi=true      # Use false em consoles de IDEs (NetBeans/Eclipse) que 
 
 ```
 
-## 🚀 Como Compilar e Executar
+## Como Compilar e Executar
 
 ### Pré-requisitos
 
@@ -125,7 +125,7 @@ Para encerrar a simulação, pressione `Ctrl + C`.
 
 > **Dica para IDEs (NetBeans / Eclipse / IntelliJ):** Caso o console integrado não interprete os códigos de limpeza de tela ANSI, altere `limparTelaAnsi=false` no arquivo `config.properties`.
 
-## 🖥️ Exemplo de Saída no Terminal
+## Exemplo de Saída no Terminal
 
 ```
 ==================================================================
@@ -150,7 +150,7 @@ Pressione Ctrl+C para encerrar a simulacao.
 
 ```
 
-## 💥 Testando Race Conditions (Exceções)
+## Testando Race Conditions (Exceções)
 
 Para fins didáticos, a classe `Pista` verifica inconsistências de estado e dispara `ColisaoPistaException` caso dois aviões tentem utilizar a mesma pista simultaneamente.
 
