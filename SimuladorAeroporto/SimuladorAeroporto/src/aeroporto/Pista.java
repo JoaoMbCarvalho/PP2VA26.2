@@ -23,13 +23,13 @@ public class Pista {
     }
 
     /**
-     * Tenta ocupar a pista. Se ja estiver ocupada por outro aviao,
-     * dispara ColisaoPistaException indicando a race condition.
+     * ASSERCAO 1 (Exclusividade de Pista):
+     * Garante que uma pista ocupada jamais receba outro aviao simultaneamente.
      */
     public void ocupar(String voo, String operacao) {
         if (this.ocupada) {
             throw new ColisaoPistaException(
-                "RACE CONDITION DETECTADA na Pista " + id + "! "
+                "RACE CONDITION (Assercao 1 - Colisao na Pista " + id + "): "
                 + "O voo " + voo + " tentou iniciar " + operacao
                 + ", mas a pista ja esta ocupada pelo voo " + this.vooAtual
                 + " (" + this.operacaoAtual + ")."
@@ -41,12 +41,13 @@ public class Pista {
     }
 
     /**
-     * Libera a pista apos o termino do pouso ou decolagem.
+     * Libera a pista apos o termino do pouso ou decolagem,
+     * verificando se o voo que libera e de fato o ocupante atual.
      */
     public void liberar(String voo) {
         if (!this.ocupada || !voo.equals(this.vooAtual)) {
             throw new ColisaoPistaException(
-                "RACE CONDITION DETECTADA ao liberar a Pista " + id + "! "
+                "RACE CONDITION (Assercao 1 - Liberacao Indevida na Pista " + id + "): "
                 + "O voo " + voo + " tentou liberar a pista, mas o estado atual e: "
                 + (this.ocupada ? "ocupada por " + this.vooAtual : "ja estava livre") + "."
             );

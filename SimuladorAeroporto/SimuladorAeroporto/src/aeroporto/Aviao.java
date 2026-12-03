@@ -37,10 +37,11 @@ public class Aviao extends Thread {
                     querPousar = true;
                 }
             }
-        } catch (ColisaoPistaException ex) {
+        } catch (AeroportoConcorrenciaException ex) {
             torre.encerrarComErro(codigoVoo, ex);
             System.err.println("\n================================================================");
             System.err.println("EXCECAO DE CONCORRENCIA DISPARADA NA THREAD [" + codigoVoo + "]");
+            System.err.println("Tipo:   " + ex.getClass().getSimpleName());
             System.err.println("Motivo: " + ex.getMessage());
             System.err.println("================================================================");
             ex.printStackTrace(System.err);

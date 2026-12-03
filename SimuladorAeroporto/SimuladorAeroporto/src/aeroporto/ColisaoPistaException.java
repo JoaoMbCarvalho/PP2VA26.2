@@ -1,10 +1,11 @@
 package aeroporto;
 
 /**
- * Excecao disparada quando ocorre uma race condition nao tratada
- * no acesso exclusivo as pistas (ex.: dois avioes na mesma pista).
+ * ASSERCAO 1 (Exclusividade de Pista):
+ * Disparada quando dois avioes tentam ocupar a mesma pista simultaneamente
+ * ou quando um aviao tenta liberar uma pista que nao lhe pertence.
  */
-public class ColisaoPistaException extends RuntimeException {
+public class ColisaoPistaException extends AeroportoConcorrenciaException {
 
     public ColisaoPistaException(String mensagem) {
         super(mensagem);

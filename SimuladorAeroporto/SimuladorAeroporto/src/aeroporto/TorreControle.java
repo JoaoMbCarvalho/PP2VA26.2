@@ -5,6 +5,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class TorreControle {
 
@@ -13,6 +14,7 @@ public class TorreControle {
     private final Queue<String> filaPouso;
     private final Queue<String> filaDecolagem;
     private final Object lockPistas = new Object();
+    private final AtomicInteger avioesNasPistas = new AtomicInteger(0);
     private final LogEventos log;
     private volatile boolean simulacaoAtiva = true;
 
@@ -50,9 +52,9 @@ public class TorreControle {
         }
 
         // =========================================================================
-        // PONTO DE CONTROLE DE CONCORRENCIA #1 (Semaforo das Pistas)
+        // PONTO DE CONTROLE DE CONCORRENCIA #2 (Semaforo de Capacidade das Pistas)
         // Comentar a linha abaixo permite que mais avioes do que pistas disponiveis
-        // tentem acessar as pistas simultaneamente -> dispara ColisaoPistaException.
+        // sejam autorizados ao mesmo tempo -> dispara CapacidadeAeroportoException.
         // =========================================================================
         semaforoPistas.acquire();
 
@@ -62,7 +64,7 @@ public class TorreControle {
             fila.notifyAll();
         }
 
-        // 3. Aloca uma pista livre com exclusao mutua
+        // 3. Verifica a assercao de capacidade e aloca uma pista livre com exclusao mutua
         Pista pista = alocarPistaLivre(voo, operacao);
         log.registrar("TORRE autorizou " + operacao + " do voo " + voo + " na Pista " + pista.getId() + ".");
         return pista;
@@ -72,14 +74,26 @@ public class TorreControle {
      * Consulta o status das pistas e ocupa a primeira disponivel.
      *
      * =========================================================================
-     * PONTO DE CONTROLE DE CONCORRENCIA #2 (Exclusao Mutua na Alocacao)
+     * PONTO DE CONTROLE DE CONCORRENCIA #1 (Exclusao Mutua na Alocacao)
      * Remover o bloco 'synchronized (lockPistas)' abaixo permite que duas threads
      * leiam !p.isOcupada() ao mesmo tempo e tentem ocupar a mesma pista ->
      * dispara ColisaoPistaException.
      * =========================================================================
      */
     private Pista alocarPistaLivre(String voo, String operacao) {
-        synchronized (lockPistas) { // <-- REMOVER/COMENTAR ESTA LINHA (e a '}' correspondente) para teste de race condition
+        // ASSERCAO 2 (Capacidade Maxima do Aeroporto):
+        // O total de avioes autorizados nas pistas nunca pode exceder pistas.length
+        int emUso = avioesNasPistas.incrementAndGet();
+        if (emUso > pistas.length) {
+            throw new CapacidadeAeroportoException(
+                "RACE CONDITION (Assercao 2 - Capacidade Excedida): "
+                + "O voo " + voo + " foi autorizado para " + operacao
+                + ", totalizando " + emUso + " avioes simultaneos para apenas "
+                + pistas.length + " pista(s) disponivel(is)."
+            );
+        }
+
+        synchronized (lockPistas) { // <-- REMOVER/COMENTAR ESTA LINHA (e a '}' correspondente) para disparar ColisaoPistaException
             for (Pista p : pistas) {
                 if (!p.isOcupada()) {
                     // Simula latencia de comunicacao via radio entre Torre e Piloto
@@ -92,7 +106,6 @@ public class TorreControle {
                     return p;
                 }
             }
-            // So e alcancado se o semaforo (Ponto #1) for desativado e todas as pistas estiverem ocupadas
             pistas[0].ocupar(voo, operacao);
             return pistas[0];
         }
@@ -101,6 +114,7 @@ public class TorreControle {
     public void liberarPista(Pista pista, String voo, String operacaoConcluida) {
         synchronized (lockPistas) {
             pista.liberar(voo);
+            avioesNasPistas.decrementAndGet();
         }
         log.registrar("Voo " + voo + " concluiu " + operacaoConcluida + " e liberou a Pista " + pista.getId() + ".");
         semaforoPistas.release();
@@ -136,7 +150,7 @@ public class TorreControle {
         return simulacaoAtiva;
     }
 
-    public void encerrarComErro(String voo, ColisaoPistaException ex) {
+    public void encerrarComErro(String voo, AeroportoConcorrenciaException ex) {
         this.simulacaoAtiva = false;
         log.registrar("ERRO CRITICO (" + voo + "): " + ex.getMessage());
     }
